@@ -1,5 +1,15 @@
-tarefas = []
+import sqlite3
 
+conexao =  sqlite3.connect("tarefas.db")
+cursor = conexao.cursor()
+
+cursor.execute("""CREATE TABLE IF NOT EXISTS tarefas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL,
+    concluida INTEGER NOT NULL DEFAULT 0
+)
+""")    
+conecxao.commit()
 
 def mostrar_menu():
     print("\n Gerenciador de Tarefas")
