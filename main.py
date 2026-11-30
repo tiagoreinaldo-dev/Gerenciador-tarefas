@@ -9,7 +9,7 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS tarefas (
     concluida INTEGER NOT NULL DEFAULT 0
 )
 """)    
-conecxao.commit()
+conexao.commit()
 
 def mostrar_menu():
     print("\n Gerenciador de Tarefas")
@@ -23,54 +23,87 @@ def mostrar_menu():
 
 def adicionar_tarefa():
     titulo = input("Digite a tarefa: ")
-    tarefas.append({"titulo": titulo, "concluida": False})
+    cursor.execute("INSERT INTO tarefas (titulo) VALUES (?)", (titulo,))
+    conexao.commit()
     print("Tarefa adicionada !")
 
 
 def listar_tarefas():
-    if not tarefas:
-       print("Nenhuma tarefa ainda.")
-    else:
-        for numero, tarefa in enumerate(tarefas, start=1):
-            marca = "x" if tarefa["concluida"] else " "
-            print(f"{numero} - [{marca}] {tarefa['titulo']}")
+  cursor.execute("SELECT id, titulo, concluida FROM tarefas")
+  linhas = cursor.fetchall()
 
-
-def escolher_tarefa():
-    if not tarefas:
+  if not linhas:
         print("Nenhuma tarefa ainda.")
-        return None
-
-    listar_tarefas()
-    numero = input("Digite o numero da tarefa: ")
-
-    if not numero.isdigit() or not (1 <= int(numero) <= len(tarefas)):
-        print("Número invalido. Tente outra vez.")
-        return None
-
-    return int(numero) - 1
+  else:
+        for id, titulo, concluida in linhas:
+            print(f"{id} - {titulo} - {'Concluida' if concluida else 'Pendente'}")
 
 
 def concluir_tarefa():
-    indice = escolher_tarefa()
-    if indice is not None:
-        tarefas[indice]["concluida"] = True
-        print("Tarefa concluida!")
+    cursor.execute("SELECT id, tituloFROM tarefas WHERE concluida = 0")
+    linhas = cursor.fetchall()
 
+    if not linhas:
+        print("Nenhuma tarefa pendente.")
+        return
 
+    print("Tarefas pendentes:")
+    for id, titulo, concluida in linhas:
+        print(f"{id} - {titulo}")
+
+    id_tarefa = input("Digite o ID da tarefa a ser concluída: ")
+
+    if id_tarefa.isdigit():
+        id_tarefa = int(id_tarefa)
+        cursor.execute("UPDATE tarefas SET concluida = 1 WHERE id = ?", (id_tarefa,))
+        conexao.commit()
+
+        if cursor.rowcount > 0:
+            print("Tarefa concluída!")
+        else:
+            print("Tarefa não encontrada.")
+    else:
+        print("ID inválido.")             
+    
 def excluir_tarefa():
-    indice = escolher_tarefa()
-    if indice is not None:
-        tarefas.pop(indice)
-        print("Tarefa excluida!")
+    listar_tarefas()
+    id_tarefa = input("Digite o Id da tarefa a ser excluida: ")
+
+    if id_tarefa.isdigit():
+        id_tarefa = int(id_tarefa)
+
+        cursor.execute("DELETE FROM tarefas WHERE id = ?", (id_tarefa,))
+        conexao.commit()
+
+        if cursor.rowcount > 0:
+            print("Tarefa excluida!")
+        else:
+            print("Tarefa não encontrada.")
+    else:
+        print("ID inválido.")
+
 
 
 def editar_tarefa():
-    indice = escolher_tarefa()
-    if indice is not None:
-        novo_titulo = input("Digite o novo titulo da tarefa: ")
-        tarefas[indice]["titulo"] = novo_titulo
-        print("Tarefa atualizada com sucesso!")
+    listar_tarefas()
+    id_tarefa = input("Digite o ID da tarefa a ser editada: ")
+
+    if id_tarefa.isdigit():
+        id_tarefa = int(id_tarefa)
+
+        cursor.execute("SELECT id FROM tarefas WHERE id = ?", (id_tarefa,))
+        tarefa =  cursor.fetchone()
+
+        if tarefa is not None:
+            novo_titulo = input("Digite o novo titulo da tarefa: ")
+            cursor.execute("UPDATE tarefas SET titulo = ? WHERE id = ?", (novo_titulo, id_tarefa))
+            conexao.commit()
+            print("Tarefa atualizada com sucesso!")
+        else:
+            print("Tarefa não encontrada.")
+    else:
+        print("ID inválido.")
+
 
 
 while True:
