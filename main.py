@@ -40,7 +40,7 @@ def listar_tarefas():
 
 
 def concluir_tarefa():
-    cursor.execute("SELECT id, tituloFROM tarefas WHERE concluida = 0")
+    cursor.execute("SELECT id, titulo FROM tarefas WHERE concluida = 0")
     linhas = cursor.fetchall()
 
     if not linhas:
@@ -48,7 +48,7 @@ def concluir_tarefa():
         return
 
     print("Tarefas pendentes:")
-    for id, titulo, concluida in linhas:
+    for id, titulo in linhas:
         print(f"{id} - {titulo}")
 
     id_tarefa = input("Digite o ID da tarefa a ser concluída: ")
